@@ -34,7 +34,28 @@ def _env() -> Environment:
                        autoescape=select_autoescape(["html"]))
 
 
+def _inline_logos(spec: dict) -> dict:
+    """Replace remote logo URLs with data: URIs (fetched via the Sportlink proxy
+    if configured), so the headless browser never needs to reach Sportlink."""
+    from .sportlink import fetch_binary
+
+    cache: dict[str, str | None] = {}
+    spec = {**spec, "matches": [dict(m) for m in spec["matches"]]}
+    for m in spec["matches"]:
+        for key in ("home_logo", "away_logo"):
+            url = m.get(key)
+            if not url or not str(url).startswith("http"):
+                continue
+            if url not in cache:
+                got = fetch_binary(url)
+                cache[url] = (f"data:{got[1]};base64,{base64.b64encode(got[0]).decode()}"
+                              if got else None)
+            m[key] = cache[url]
+    return spec
+
+
 def render_html(spec: dict, cfg: Config) -> list[str]:
+    spec = _inline_logos(spec)
     env = _env()
     css = (TEMPLATES / "base.css").read_text()
     common = {

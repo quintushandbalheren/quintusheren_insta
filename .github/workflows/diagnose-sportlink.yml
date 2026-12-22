@@ -26,6 +26,16 @@ jobs:
               "https://data.sportlink.com/programma?client_id=$CLIENT_ID&aantaldagen=1" \
               || echo "attempt $i: FAILED (curl exit $?)"
           done
+      - name: Via Cloudflare proxy
+        env:
+          CLIENT_ID: ${{ secrets.SPORTLINK_CLIENT_ID }}
+          PROXY_URL: ${{ secrets.SPORTLINK_PROXY_URL }}
+          PROXY_KEY: ${{ secrets.SPORTLINK_PROXY_KEY }}
+        run: |
+          if [ -z "$PROXY_URL" ]; then echo "SPORTLINK_PROXY_URL not set, skipping"; exit 0; fi
+          curl -s --max-time 20 -H "X-Proxy-Key: $PROXY_KEY" \
+            -w "\nhttp=%{http_code} total=%{time_total}s\n" \
+            "${PROXY_URL%/}/programma?client_id=$CLIENT_ID&aantaldagen=7" | tail -c 300
       - name: Control (other sites)
         run: |
           for u in https://www.knhb.nl https://api.github.com https://graph.facebook.com; do

@@ -29,11 +29,15 @@ jobs:
         if: github.event.label.name == 'preview'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SPORTLINK_PROXY_URL: ${{ secrets.SPORTLINK_PROXY_URL }}
+          SPORTLINK_PROXY_KEY: ${{ secrets.SPORTLINK_PROXY_KEY }}
         run: python -m insta rerender-issue ${{ github.event.issue.number }}
       - name: Publish to Instagram
         if: github.event.label.name == 'publish'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SPORTLINK_PROXY_URL: ${{ secrets.SPORTLINK_PROXY_URL }}
+          SPORTLINK_PROXY_KEY: ${{ secrets.SPORTLINK_PROXY_KEY }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
         run: python -m insta publish-issue ${{ github.event.issue.number }}

@@ -44,6 +44,19 @@ step lives in a GitHub issue.
 Use the same Club.Dataservice `client_id` as the club website.
 Secret: `SPORTLINK_CLIENT_ID`.
 
+**Sportlink blocks GitHub Actions servers**, so in the workflows all Sportlink
+traffic goes through a small Cloudflare Worker ([proxy/worker.js](proxy/worker.js)):
+1. Free account at <https://dash.cloudflare.com> → *Workers & Pages* → *Create* →
+   *Hello World* worker → *Edit code* → paste `proxy/worker.js` → *Deploy*.
+2. Generate a key: `openssl rand -hex 32`. Worker → *Settings* → *Variables and
+   Secrets* → add **secret** `PROXY_KEY` with that value.
+3. GitHub secrets: `SPORTLINK_PROXY_URL` (e.g. `https://sportlink-proxy.<name>.workers.dev`)
+   and `SPORTLINK_PROXY_KEY` (same key).
+4. Check with Actions → *Diagnose Sportlink connection* (step *Via Cloudflare proxy*
+   should show `http=200`).
+
+Locally you don't need the proxy.
+
 Then check the team names in `config.yaml` → `sportlink_names` against the real
 data:
 ```bash

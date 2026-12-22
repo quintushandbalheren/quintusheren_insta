@@ -44,6 +44,8 @@ jobs:
       - name: Create draft issue
         env:
           SPORTLINK_CLIENT_ID: ${{ secrets.SPORTLINK_CLIENT_ID }}
+          SPORTLINK_PROXY_URL: ${{ secrets.SPORTLINK_PROXY_URL }}
+          SPORTLINK_PROXY_KEY: ${{ secrets.SPORTLINK_PROXY_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DATE: ${{ inputs.date }}
           SAMPLE: ${{ inputs.sample && '--sample' || '' }}

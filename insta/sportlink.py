@@ -10,6 +10,7 @@ several aliases. If something doesn't come through, run
 from __future__ import annotations
 
 import json
+import os
 import re
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
@@ -53,16 +54,43 @@ def _get(row: dict, key: str):
 
 def _session() -> requests.Session:
     """Session that retries connection problems and 5xx/429 with backoff
-    (waits ~5, 10, 20, 40, 80s), since Sportlink is occasionally unreachable."""
-    retry = Retry(total=5, connect=5, read=3, backoff_factor=5,
+    (waits ~3, 6, 12s).
+
+    Sportlink blocks GitHub Actions runners, so in CI requests go through the
+    Cloudflare Worker in proxy/ — set SPORTLINK_PROXY_URL (+ SPORTLINK_PROXY_KEY).
+    """
+    retry = Retry(total=3, connect=3, read=3, backoff_factor=3,
                   status_forcelist=(429, 500, 502, 503, 504),
                   allowed_methods=("GET",))
     s = requests.Session()
     s.mount("https://", HTTPAdapter(max_retries=retry))
+    if (key := os.environ.get("SPORTLINK_PROXY_KEY")):
+        s.headers["X-Proxy-Key"] = key
     return s
 
 
+def base_url() -> str:
+    return (os.environ.get("SPORTLINK_PROXY_URL") or BASE_URL).rstrip("/")
+
+
 TIMEOUT = (15, 30)  # (connect, read) seconds
+
+
+def fetch_binary(url: str, session: requests.Session | None = None) -> tuple[bytes, str] | None:
+    """Download a Sportlink image (club logo), via the proxy when configured.
+    Returns (bytes, content_type) or None on any failure."""
+    s = session or _session()
+    proxy = os.environ.get("SPORTLINK_PROXY_URL")
+    try:
+        if proxy:
+            r = s.get(f"{proxy.rstrip('/')}/binary", params={"u": url}, timeout=(10, 20))
+        else:
+            r = s.get(url, timeout=(10, 20))
+        r.raise_for_status()
+        return r.content, r.headers.get("Content-Type", "image/png").split(";")[0]
+    except requests.RequestException as e:
+        print(f"warning: could not download logo {url[:80]}: {e}")
+        return None
 
 
 class SportlinkClient:
@@ -72,7 +100,7 @@ class SportlinkClient:
 
     def _call(self, endpoint: str, **params) -> list[dict]:
         params = {"client_id": self.client_id, **params}
-        r = self.s.get(f"{BASE_URL}/{endpoint}", params=params, timeout=TIMEOUT)
+        r = self.s.get(f"{base_url()}/{endpoint}", params=params, timeout=TIMEOUT)
         r.raise_for_status()
         data = r.json()
         # Some endpoints wrap the list, most return it directly.
@@ -94,7 +122,7 @@ class SportlinkClient:
         )
 
     def match_info(self, code: str) -> dict:
-        r = self.s.get(f"{BASE_URL}/wedstrijd-informatie",
+        r = self.s.get(f"{base_url()}/wedstrijd-informatie",
                        params={"client_id": self.client_id, "wedstrijdcode": code}, timeout=TIMEOUT)
         r.raise_for_status()
         return r.json()
