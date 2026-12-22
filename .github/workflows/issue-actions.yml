@@ -1,0 +1,38 @@
+name: Draft preview / publish
+
+# Triggered when someone adds the `preview` or `publish` label to a draft issue.
+# Only people with triage/write access can add labels, so random visitors of a
+# public repo can't trigger a publish.
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: >-
+      contains(github.event.issue.labels.*.name, 'insta-draft') &&
+      (github.event.label.name == 'preview' || github.event.label.name == 'publish')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Re-render preview
+        if: github.event.label.name == 'preview'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m insta rerender-issue ${{ github.event.issue.number }}
+      - name: Publish to Instagram
+        if: github.event.label.name == 'publish'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: python -m insta publish-issue ${{ github.event.issue.number }}

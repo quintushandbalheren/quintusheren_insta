@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=block" rel="stylesheet">
+<style>{{ css | safe }}</style>
+<style>{% block style %}{% endblock %}</style>
+</head>
+<body>
+{% block body %}{% endblock %}
+{% if logo %}<img class="logo" src="{{ logo }}">{% endif %}
+{% if club.instagram_handle %}<div class="handle">{{ club.instagram_handle }}</div>{% endif %}
+</body>
+</html>

@@ -1,0 +1,50 @@
+[
+  {
+    "wedstrijddatum": "2027-01-02T20:30:00+0100",
+    "wedstrijdcode": 99001,
+    "aanvangstijd": "20:30",
+    "thuisteam": "De Lange Natuursteen/Unitas HS1 (h)",
+    "uitteam": "Drive in Units/Quintus HS1 (h)",
+    "accommodatie": "Sporthal Unitas",
+    "plaats": "DEN HAAG",
+    "competitienaam": "Heren Senioren (L)",
+    "status": "Uitgespeeld",
+    "uitslag": "26 - 27"
+  },
+  {
+    "wedstrijddatum": "2027-01-03T13:20:00+0100",
+    "wedstrijdcode": 99002,
+    "aanvangstijd": "13:20",
+    "thuisteam": "UniVerde HS1 (h)",
+    "uitteam": "Rapiditas HS2 (h)",
+    "accommodatie": "Sporthal De Pijl",
+    "plaats": "KWINTSHEUL",
+    "competitienaam": "Heren Senioren (L)",
+    "status": "Uitgespeeld",
+    "uitslag": "25 - 25"
+  },
+  {
+    "wedstrijddatum": "2027-01-03T14:55:00+0100",
+    "wedstrijdcode": 99003,
+    "aanvangstijd": "14:55",
+    "thuisteam": "UniVerde HS2 (h)",
+    "uitteam": "B&B Healthcare/Hercules HS3 (h)",
+    "accommodatie": "Sporthal De Pijl",
+    "plaats": "KWINTSHEUL",
+    "competitienaam": "Heren Senioren (L)",
+    "status": "Uitgespeeld",
+    "uitslag": "22 - 24"
+  },
+  {
+    "wedstrijddatum": "2027-01-02T18:00:00+0100",
+    "wedstrijdcode": 99004,
+    "aanvangstijd": "18:00",
+    "thuisteam": "B&B Healthcare/WHC-Hercules HA1 (h)",
+    "uitteam": "UniVerde HA1 (h)",
+    "accommodatie": "Boswijk",
+    "plaats": "VUGHT",
+    "competitienaam": "Heren Senioren (L)",
+    "status": "Uitgespeeld",
+    "uitslag": "27 - 31"
+  }
+]

@@ -1,0 +1,39 @@
+{% extends "_layout.html" %}
+{% block style %}
+.hero { height: 470px; position: relative; }
+.title { font-size: 150px; margin-top: 40px; }
+.period { font-size: 36px; font-weight: 600; margin-top: 14px; }
+.cards { display: flex; flex-direction: column; gap: 22px; margin-top: auto; }
+.card { background: var(--bg-2); border-radius: 18px; padding: 26px 36px; display: grid;
+  grid-template-columns: 1fr auto; gap: 6px 24px; border-left: 10px solid var(--accent); }
+.card .team { font-size: 54px; }
+.card .ha { align-self: start; justify-self: end; }
+.card .vs { font-size: 34px; font-weight: 800; grid-column: 1 / -1; }
+.card .vs { display: flex; align-items: center; gap: 14px; }
+.card .vs .opp { color: var(--accent); }
+.card .vs img { width: 52px; height: 52px; object-fit: contain; background: #fff; border-radius: 10px; padding: 4px; }
+.card .meta { font-size: 27px; grid-column: 1 / -1; color: var(--muted); }
+.card .loc { font-size: 27px; grid-column: 1 / -1; display: flex; gap: 10px; align-items: baseline; }
+.card .loc b { font-weight: 800; }
+.card .loc .addr { color: var(--muted); }
+.ha.uit { background: transparent; color: var(--accent); border: 3px solid var(--accent); }
+{% endblock %}
+{% block body %}
+{% if photo %}<div class="photo-bg" style="background-image:url('{{ photo }}')"></div>{% else %}<div class="photo-placeholder"></div>{% endif %}
+<div class="content">
+  <span class="tag" style="align-self:flex-start">Wedstrijdprogramma</span>
+  <div class="title display">Dit weekend</div>
+  <div class="period accent">{{ period }}</div>
+  <div class="cards">
+  {% for m in matches %}
+    <div class="card">
+      <div class="team display">{{ m.team }}</div>
+      <span class="tag ha {{ 'uit' if not m.we_are_home }}">{{ m.home_away }}</span>
+      <div class="vs">vs {% set ol = m.away_logo if m.we_are_home else m.home_logo %}{% if ol %}<img src="{{ ol }}">{% endif %}<span class="opp">{{ m.opponent }}</span></div>
+      <div class="meta">{{ m.date | capitalize }} · {{ m.time }}</div>
+      {% if m.venue or m.location %}<div class="loc"><span>📍</span><span>{% if m.venue %}<b>{{ m.venue }}</b>{% endif %}{% if m.venue and m.location %} · {% endif %}<span class="addr">{{ m.location }}</span></span></div>{% endif %}
+    </div>
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}

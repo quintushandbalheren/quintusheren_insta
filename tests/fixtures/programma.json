@@ -1,0 +1,62 @@
+[
+  {
+    "wedstrijddatum": "2027-01-09T21:00:00+0100",
+    "wedstrijdcode": 100001,
+    "aanvangstijd": "21:00",
+    "thuisteam": "Drive in Units/Quintus HS1 (h)",
+    "uitteam": "Sani4all/ HV Artemis '15 HS1 (h)",
+    "accommodatie": "Sporthal De Pijl",
+    "plaats": "KWINTSHEUL",
+    "competitienaam": "Heren Senioren (L)",
+    "klasse": "Next Handball League Men",
+    "status": "Te spelen"
+  },
+  {
+    "wedstrijddatum": "2027-01-09T20:45:00+0100",
+    "wedstrijdcode": 100002,
+    "aanvangstijd": "20:45",
+    "thuisteam": "Swift (H) HS1 (h)",
+    "uitteam": "UniVerde HS1 (h)",
+    "accommodatie": "Sporthal Swift",
+    "plaats": "ROERMOND",
+    "competitienaam": "Heren Senioren (L)",
+    "klasse": "Tweede Divisie",
+    "status": "Te spelen"
+  },
+  {
+    "wedstrijddatum": "2027-01-09T19:15:00+0100",
+    "wedstrijdcode": 100003,
+    "aanvangstijd": "19:15",
+    "thuisteam": "Havas HS2 (h)",
+    "uitteam": "UniVerde HS2 (h)",
+    "accommodatie": "Sporthal Havas",
+    "plaats": "VLAARDINGEN",
+    "competitienaam": "Heren Senioren (L)",
+    "klasse": "Hoofdklasse",
+    "status": "Te spelen"
+  },
+  {
+    "wedstrijddatum": "2027-01-10T15:00:00+0100",
+    "wedstrijdcode": 100004,
+    "aanvangstijd": "15:00",
+    "thuisteam": "UniVerde HA1 (h)",
+    "uitteam": "Dynamico HA1 (h)",
+    "accommodatie": "Sporthal De Pijl",
+    "plaats": "KWINTSHEUL",
+    "competitienaam": "Heren Senioren (L)",
+    "klasse": "Divisie",
+    "status": "Te spelen"
+  },
+  {
+    "wedstrijddatum": "2027-01-10T12:00:00+0100",
+    "wedstrijdcode": 100005,
+    "aanvangstijd": "12:00",
+    "thuisteam": "UniVerde HS2 (h)",
+    "uitteam": "Rapiditas HS3 (h)",
+    "accommodatie": "x",
+    "plaats": "y",
+    "competitienaam": "Heren Senioren (L)",
+    "klasse": "Hoofdklasse",
+    "status": "Afgelast"
+  }
+]

@@ -1,0 +1,50 @@
+name: Create Instagram drafts
+
+on:
+  schedule:
+    # Times are UTC (NL = UTC+1 in winter, UTC+2 in summer).
+    - cron: "0 7 * * 1"   # Monday 08:00 NL   -> results of the past week
+    - cron: "0 16 * * 3"  # Wednesday 17:00 NL -> announcement for the coming week
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: Post type
+        type: choice
+        options: [announcement, results]
+        required: true
+      date:
+        description: Pretend today is (YYYY-MM-DD, optional)
+        required: false
+      sample:
+        description: Use sample data instead of Sportlink (for testing)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # push rendered images to the `media` branch
+  issues: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Determine post type
+        id: kind
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "kind=${{ inputs.kind }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "0 7 * * 1" ]; then
+            echo "kind=results" >> "$GITHUB_OUTPUT"
+          else
+            echo "kind=announcement" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Create draft issue
+        env:
+          SPORTLINK_CLIENT_ID: ${{ secrets.SPORTLINK_CLIENT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DATE: ${{ inputs.date }}
+          SAMPLE: ${{ inputs.sample && '--sample' || '' }}
+        run: |
+          python -m insta draft --kind "${{ steps.kind.outputs.kind }}" ${DATE:+--date "$DATE"} $SAMPLE

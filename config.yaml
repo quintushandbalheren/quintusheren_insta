@@ -1,0 +1,42 @@
+# Central configuration. Secrets (API keys/tokens) are NOT stored here,
+# they come from environment variables / GitHub Actions secrets.
+
+club:
+  name: "Quintus"
+  instagram_handle: "@quintushandbalheren"
+  logo: "assets/club-logo.svg"                # shown on every slide
+  hashtags: ["#quintus", "#handbal", "#handbalNL"]
+
+timezone: "Europe/Amsterdam"
+
+# Teams, in the order they appear in posts.
+# `sportlink_names`: team name as in Sportlink's thuisteam/uitteam fields,
+#   WITHOUT sponsor prefix ("Drive in Units/") and suffix (" (h)", "#").
+#   Check with `python -m insta fetch --raw`.
+# `photo`: default team photo used in templates. Can be overridden per post
+#   by attaching a photo in the draft issue.
+teams:
+  - id: heren1
+    name: "Heren 1"
+    sportlink_names: ["Quintus HS1"]   # "Drive in Units/Quintus HS1 (h)"
+    photo: "assets/teams/heren1.jpg"
+  - id: heren2
+    name: "Heren 2"
+    sportlink_names: ["UniVerde HS1"]
+    photo: "assets/teams/heren2.jpg"
+  - id: heren3
+    name: "Heren 3"
+    sportlink_names: ["UniVerde HS2"]
+    photo: "assets/teams/heren3.jpg"
+
+# Which window of matches each post type looks at (relative to run date).
+announcements:
+  days_ahead: 7
+results:
+  days_back: 7
+
+# Output image size. 1080x1350 (4:5) is the largest portrait feed format.
+image:
+  width: 1080
+  height: 1350
+  jpeg_quality: 92
