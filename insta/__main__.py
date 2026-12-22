@@ -14,9 +14,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import tempfile
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from .config import ROOT, env, load_config
@@ -89,24 +90,54 @@ def cmd_whoami(a, cfg):
 
 # ---------------- CI commands ----------------
 
+def report(level: str, title: str, details: str = ""):
+    """Print, and in GitHub Actions also show an annotation + job summary on the run page.
+    level: notice | warning | error"""
+    print(f"{title}\n{details}".strip())
+    if not os.environ.get("GITHUB_ACTIONS"):
+        return
+    msg = title.replace("\n", " ")
+    print(f"::{level} title={title.split(':')[0]}::{msg}")
+    if (summary := os.environ.get("GITHUB_STEP_SUMMARY")):
+        icon = {"notice": "ℹ️", "warning": "⚠️", "error": "❌"}.get(level, "")
+        with open(summary, "a") as f:
+            f.write(f"### {icon} {title}\n\n{details}\n\n")
+
+
+def _window(kind: str, cfg, today: date) -> str:
+    if kind == "announcement":
+        start, end = today, today + timedelta(days=cfg.days_ahead - 1)
+    else:
+        start, end = today - timedelta(days=cfg.days_back - 1), today
+    return f"{nl_date(start)} t/m {nl_date(end)}"
+
+
 def cmd_draft(a, cfg):
     from .github import LABEL_DRAFT, GitHub, build_body
 
     gh = GitHub()
     gh.ensure_labels()
-    spec = _build_spec(a.kind, cfg, _today(cfg, a.date), a.sample)
+    today = _today(cfg, a.date)
+    spec = _build_spec(a.kind, cfg, today, a.sample)
+    label = "aankondiging" if a.kind == "announcement" else "uitslagen"
     if not spec["matches"]:
-        print("No matches in window; no draft created.")
+        report("notice", f"Geen draft aangemaakt: geen wedstrijden gevonden",
+               f"Gezocht naar **{label}** voor {', '.join(t.name for t in cfg.teams)} "
+               f"in de periode **{_window(a.kind, cfg, today)}**.")
         return
     if (existing := gh.find_draft(spec["key"])):
-        print(f"Draft already exists: {existing['html_url']}")
+        report("notice", "Geen nieuwe draft: deze bestaat al",
+               f"[{existing['title']}]({existing['html_url']})")
         return
     with tempfile.TemporaryDirectory() as tmp:
         paths = render_post(spec, cfg, Path(tmp))
         urls = [gh.upload_media(p, f"drafts/{spec['key']}/v1/{p.name}") for p in paths]
     body = build_body(spec, default_caption(spec, cfg), urls, photo_slots(spec))
     issue = gh.create_issue(_title(spec), body, [LABEL_DRAFT])
-    print(f"Created draft: {issue['html_url']}")
+    sample = " ⚠️ **SAMPLE DATA – niet publiceren!**" if a.sample else ""
+    report("notice", f"Draft aangemaakt: {issue['title']}",
+           f"👉 [{issue['html_url']}]({issue['html_url']}){sample}\n\n"
+           + " ".join(f'<img src="{u}" width="200">' for u in urls))
 
 
 def _rerender_from_issue(gh, cfg, number: int, tmp: Path):
@@ -135,6 +166,8 @@ def cmd_rerender_issue(a, cfg):
         body = gh.get_issue(a.number)["body"]
         gh.update_issue(a.number, body=set_preview(body, urls))
         gh.comment(a.number, "🔄 Preview bijgewerkt met de bijgevoegde foto's.")
+        report("notice", f"Preview bijgewerkt voor issue #{a.number}",
+               " ".join(f'<img src="{u}" width="200">' for u in urls))
     finally:
         gh.remove_label(a.number, LABEL_PREVIEW)
 
@@ -147,23 +180,26 @@ def cmd_publish_issue(a, cfg):
     issue = gh.get_issue(a.number)
     if any(l["name"] == LABEL_PUBLISHED for l in issue["labels"]):
         gh.remove_label(a.number, LABEL_PUBLISH)
-        sys.exit("Already published; refusing to post twice.")
+        report("warning", f"Niet gepubliceerd: issue #{a.number} staat al op Instagram")
+        sys.exit(1)
     try:
         with tempfile.TemporaryDirectory() as tmp:
             _, parsed, urls = _rerender_from_issue(gh, cfg, a.number, Path(tmp))
         caption = parsed["caption"]
         if "[Schrijf hier" in caption:
-            raise SystemExit("Caption still contains the placeholder text; edit it first.")
+            raise SystemExit("De caption bevat nog '[Schrijf hier een kort verslag]'; pas die eerst aan.")
         result = Instagram().publish(urls, caption)
     except BaseException as e:
         gh.comment(a.number, f"❌ Publiceren mislukt:\n```\n{e}\n```")
         gh.remove_label(a.number, LABEL_PUBLISH)
+        report("error", f"Publiceren mislukt voor issue #{a.number}", f"```\n{e}\n```")
         raise
     gh.add_labels(a.number, [LABEL_PUBLISHED])
     gh.remove_label(a.number, LABEL_PUBLISH)
-    gh.comment(a.number, f"✅ Geplaatst op Instagram: {result.get('permalink') or result['id']}")
+    link = result.get("permalink") or result["id"]
+    gh.comment(a.number, f"✅ Geplaatst op Instagram: {link}")
     gh.update_issue(a.number, state="closed")
-    print(result)
+    report("notice", f"Geplaatst op Instagram (issue #{a.number})", link)
 
 
 def main(argv=None):
