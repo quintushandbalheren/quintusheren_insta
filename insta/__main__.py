@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import sys
 import tempfile
@@ -244,6 +245,8 @@ def main(argv=None):
     add("whoami", cmd_whoami)
 
     a = p.parse_args(argv)
+    # Show urllib3 "Retrying (...)" warnings so slow retries are visible in the log.
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
     # The fixtures in tests/fixtures have fixed dates; pick a "today" that makes
     # both the announcement (9-10 Jan) and the results (2-3 Jan) fall in range.
     if getattr(a, "sample", False) and not getattr(a, "date", None):

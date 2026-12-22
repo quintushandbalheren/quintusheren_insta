@@ -1,0 +1,33 @@
+name: Diagnose Sportlink connection
+
+# Manual check: can this GitHub runner reach data.sportlink.com, and from where?
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Runner location
+        run: curl -s --max-time 10 https://ipinfo.io/json | grep -E '"(ip|city|region|country|org)"' || true
+      - name: DNS
+        run: getent hosts data.sportlink.com || true
+      - name: TCP + HTTPS (3 attempts)
+        env:
+          CLIENT_ID: ${{ secrets.SPORTLINK_CLIENT_ID }}
+        run: |
+          for i in 1 2 3; do
+            curl -s -o /dev/null --connect-timeout 10 --max-time 20 \
+              -w "attempt $i: http=%{http_code} ip=%{remote_ip} connect=%{time_connect}s total=%{time_total}s\n" \
+              "https://data.sportlink.com/programma?client_id=$CLIENT_ID&aantaldagen=1" \
+              || echo "attempt $i: FAILED (curl exit $?)"
+          done
+      - name: Control (other sites)
+        run: |
+          for u in https://www.knhb.nl https://api.github.com https://graph.facebook.com; do
+            curl -s -o /dev/null --max-time 10 -w "$u http=%{http_code} connect=%{time_connect}s\n" "$u" || echo "$u FAILED"
+          done
