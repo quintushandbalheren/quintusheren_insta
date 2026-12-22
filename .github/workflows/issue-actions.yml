@@ -22,7 +22,7 @@ jobs:
       (github.event.label.name == 'preview' || github.event.label.name == 'publish')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
       - name: Re-render preview
         if: github.event.label.name == 'preview'
