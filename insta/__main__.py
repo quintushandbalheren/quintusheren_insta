@@ -47,7 +47,10 @@ def _build_spec(kind: str, cfg, today: date, sample: bool) -> dict:
         matches = upcoming_matches(client, cfg, today)
     else:
         matches = recent_results(client, cfg, today)
-    return make_spec(kind, matches, today)
+    spec = make_spec(kind, matches, today)
+    if sample:  # never collide with (or be mistaken for) a real draft
+        spec["key"] = f"sample-{spec['key']}"
+    return spec
 
 
 def _title(spec: dict) -> str:
@@ -55,6 +58,8 @@ def _title(spec: dict) -> str:
     span = " – ".join(nl_date(date.fromisoformat(d), False) for d in (days[0], days[-1])) \
         if len(days) > 1 else nl_date(date.fromisoformat(days[0]), False)
     prefix = "📣 Aankondiging" if spec["type"] == "announcement" else "📊 Uitslagen"
+    if spec["key"].startswith("sample-"):
+        prefix = f"[SAMPLE] {prefix}"
     return f"{prefix} {span}"
 
 
@@ -144,7 +149,8 @@ def cmd_draft(a, cfg):
         return
     with tempfile.TemporaryDirectory() as tmp:
         paths = render_post(spec, cfg, Path(tmp))
-        urls = [gh.upload_media(p, f"drafts/{spec['key']}/v1/{p.name}") for p in paths]
+        version = datetime.now().strftime("%Y%m%d-%H%M%S")
+        urls = [gh.upload_media(p, f"drafts/{spec['key']}/{version}/{p.name}") for p in paths]
     body = build_body(spec, default_caption(spec, cfg), urls, photo_slots(spec))
     issue = gh.create_issue(_title(spec), body, [LABEL_DRAFT])
     sample = " ⚠️ **SAMPLE DATA – niet publiceren!**" if a.sample else ""
@@ -199,6 +205,8 @@ def cmd_publish_issue(a, cfg):
         with tempfile.TemporaryDirectory() as tmp:
             _, parsed, urls = _rerender_from_issue(gh, cfg, a.number, Path(tmp))
         caption = parsed["caption"]
+        if parsed["spec"]["key"].startswith("sample-"):
+            raise SystemExit("Dit is een SAMPLE-draft met nepwedstrijden; die wordt nooit gepubliceerd.")
         if "[Schrijf hier" in caption:
             raise SystemExit("De caption bevat nog '[Schrijf hier een kort verslag]'; pas die eerst aan.")
         result = Instagram().publish(urls, caption)

@@ -92,11 +92,17 @@ class GitHub:
     def upload_media(self, local: Path, remote_path: str) -> str:
         """Commit a file to the media branch, return its public raw URL."""
         self._ensure_media_branch()
-        self._req("PUT", f"/repos/{self.repo}/contents/{remote_path}", json={
+        payload = {
             "message": f"media: {remote_path}",
             "content": base64.b64encode(local.read_bytes()).decode(),
             "branch": MEDIA_BRANCH,
-        })
+        }
+        # Overwriting an existing file requires its blob sha.
+        r = self.s.get(f"{API}/repos/{self.repo}/contents/{remote_path}",
+                       params={"ref": MEDIA_BRANCH}, timeout=30)
+        if r.status_code == 200:
+            payload["sha"] = r.json()["sha"]
+        self._req("PUT", f"/repos/{self.repo}/contents/{remote_path}", json=payload)
         return f"https://raw.githubusercontent.com/{self.repo}/{MEDIA_BRANCH}/{remote_path}"
 
     def download_attachment(self, url: str, dest_dir: Path, stem: str) -> Path:
