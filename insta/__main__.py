@@ -20,11 +20,16 @@ import tempfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+import requests
+
 from .config import ROOT, env, load_config
 from .posts import default_caption, make_spec, nl_date, photo_slots
 from .render import render_post
 from .sportlink import (SampleClient, SportlinkClient, recent_results,
                         upcoming_matches)
+
+
+SAMPLE_TODAY = "2027-01-06"
 
 
 def _client(sample: bool):
@@ -118,8 +123,15 @@ def cmd_draft(a, cfg):
     gh = GitHub()
     gh.ensure_labels()
     today = _today(cfg, a.date)
-    spec = _build_spec(a.kind, cfg, today, a.sample)
-    label = "aankondiging" if a.kind == "announcement" else "uitslagen"
+    try:
+        spec = _build_spec(a.kind, cfg, today, a.sample)
+    except requests.RequestException as e:
+        report("error", "Sportlink niet bereikbaar, geen draft aangemaakt",
+               "Na meerdere pogingen geen antwoord van data.sportlink.com. Waarschijnlijk "
+               "een tijdelijke storing: probeer het later opnieuw via *Run workflow*.\n\n"
+               f"```\n{type(e).__name__}: {e}\n```")
+        sys.exit(1)
+    label ="aankondiging" if a.kind == "announcement" else "uitslagen"
     if not spec["matches"]:
         report("notice", f"Geen draft aangemaakt: geen wedstrijden gevonden",
                f"Gezocht naar **{label}** voor {', '.join(t.name for t in cfg.teams)} "
@@ -232,6 +244,10 @@ def main(argv=None):
     add("whoami", cmd_whoami)
 
     a = p.parse_args(argv)
+    # The fixtures in tests/fixtures have fixed dates; pick a "today" that makes
+    # both the announcement (9-10 Jan) and the results (2-3 Jan) fall in range.
+    if getattr(a, "sample", False) and not getattr(a, "date", None):
+        a.date = SAMPLE_TODAY
     a.fn(a, load_config(a.config))
 
 

@@ -80,13 +80,17 @@ python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt && playwright install chromium
 
 # render with sample data → out/
-python -m insta preview --kind results --sample --date 2027-01-04
-python -m insta preview --kind announcement --sample --date 2027-01-06 --photo cover=foto.jpg
+python -m insta preview --kind results --sample
+python -m insta preview --kind announcement --sample --photo cover=foto.jpg
+
+# real data for a given week
+python -m insta preview --kind announcement --date 2027-01-06
 
 python -m unittest
 ```
 To test the whole flow in GitHub without real data: Actions → *Create Instagram
-drafts* → Run workflow → tick *sample*.
+drafts* → Run workflow → tick *sample* (leave the date empty).
+**Never add `publish` to a sample draft**: it contains fake matches.
 
 ## Customising templates
 - Colours/fonts: the variables at the top of [templates/base.css](templates/base.css).

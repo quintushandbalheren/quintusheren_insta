@@ -15,6 +15,8 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 from .config import ROOT, Config, clean_team_name
 from .models import Match
@@ -49,14 +51,28 @@ def _get(row: dict, key: str):
     return None
 
 
+def _session() -> requests.Session:
+    """Session that retries connection problems and 5xx/429 with backoff
+    (waits ~5, 10, 20, 40, 80s), since Sportlink is occasionally unreachable."""
+    retry = Retry(total=5, connect=5, read=3, backoff_factor=5,
+                  status_forcelist=(429, 500, 502, 503, 504),
+                  allowed_methods=("GET",))
+    s = requests.Session()
+    s.mount("https://", HTTPAdapter(max_retries=retry))
+    return s
+
+
+TIMEOUT = (15, 30)  # (connect, read) seconds
+
+
 class SportlinkClient:
     def __init__(self, client_id: str, session: requests.Session | None = None):
         self.client_id = client_id
-        self.s = session or requests.Session()
+        self.s = session or _session()
 
     def _call(self, endpoint: str, **params) -> list[dict]:
         params = {"client_id": self.client_id, **params}
-        r = self.s.get(f"{BASE_URL}/{endpoint}", params=params, timeout=30)
+        r = self.s.get(f"{BASE_URL}/{endpoint}", params=params, timeout=TIMEOUT)
         r.raise_for_status()
         data = r.json()
         # Some endpoints wrap the list, most return it directly.
@@ -79,7 +95,7 @@ class SportlinkClient:
 
     def match_info(self, code: str) -> dict:
         r = self.s.get(f"{BASE_URL}/wedstrijd-informatie",
-                       params={"client_id": self.client_id, "wedstrijdcode": code}, timeout=30)
+                       params={"client_id": self.client_id, "wedstrijdcode": code}, timeout=TIMEOUT)
         r.raise_for_status()
         return r.json()
 
