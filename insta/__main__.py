@@ -4,6 +4,7 @@ Local:
   fetch     [--sample] [--raw]                    show matches from Sportlink
   preview   --kind announcement|results [--date D] [--sample] [--photo slot=path]
   whoami                                          check IG token + account id
+  import-canva   [--src assets/canva]             rebuild template backgrounds from Canva SVGs
 
 CI (GitHub Actions):
   draft          --kind announcement|results [--date D] [--sample]
@@ -92,6 +93,11 @@ def cmd_preview(a, cfg):
     paths = render_post(spec, cfg, out)
     (out / "caption.txt").write_text(default_caption(spec, cfg))
     print(f"Rendered {len(paths)} slide(s) to {out}/")
+
+
+def cmd_import_canva(a, cfg):
+    from .canva import import_canva
+    import_canva(Path(a.src))
 
 
 def cmd_whoami(a, cfg):
@@ -251,6 +257,10 @@ def main(argv=None):
         add(name, fn).add_argument("number", type=int)
 
     add("whoami", cmd_whoami)
+
+    sp = add("import-canva", cmd_import_canva,
+             help="rebuild assets/templates/*.jpg from Canva SVG exports")
+    sp.add_argument("--src", default=str(ROOT / "assets" / "canva"))
 
     a = p.parse_args(argv)
     # Show urllib3 "Retrying (...)" warnings so slow retries are visible in the log.

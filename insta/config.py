@@ -16,7 +16,9 @@ class Team:
     id: str
     name: str
     sportlink_names: list[str]
-    photo: str | None = None
+    photo: str | None = None          # team photo (Full time slide)
+    player_photo: str | None = None   # Next match slide; a transparent PNG cut-out works best
+    league: str | None = None         # header text; defaults to the Sportlink competition
 
     def matches_name(self, name: str) -> bool:
         """'Drive in Units/Quintus HS1 (h)' matches pattern 'Quintus HS1':

@@ -11,9 +11,11 @@ spec = {
   "photos": {"<slot>": "local/path.jpg"}, # overrides of default team photos
 }
 
-Photo slots:
-  announcement -> "cover"           (one photo for the single slide)
-  results      -> "<team_id>" each  (photo per team slide)
+Slides:
+  announcement -> overview (only if >1 match) + one "Next match" slide per match
+  results      -> overview + one "Full time" slide per team
+
+Photo slots: "<team_id>" for every team with a match (photo on its slide).
 """
 from __future__ import annotations
 
@@ -44,9 +46,9 @@ def make_spec(kind: str, matches: list[Match], today: date) -> dict:
 
 def photo_slots(spec: dict) -> list[tuple[str, str]]:
     """[(slot_id, human label)] that can receive a custom photo."""
-    if spec["type"] == "announcement":
-        return [("cover", "Achtergrondfoto aankondiging")]
-    return [(m["team_id"], f"Foto {m['team_id']}") for m in spec["matches"]]
+    ids = list(dict.fromkeys(m["team_id"] for m in spec["matches"]))
+    label = "Spelersfoto" if spec["type"] == "announcement" else "Teamfoto"
+    return [(t, f"{label} {t}") for t in ids]
 
 
 def _match_ctx(m: Match, cfg: Config) -> dict:
@@ -60,6 +62,9 @@ def _match_ctx(m: Match, cfg: Config) -> dict:
         "we_are_home": m.we_are_home,
         "home_away": "THUIS" if m.we_are_home else "UIT",
         "date": nl_date(m.day),
+        "weekday": WEEKDAYS[m.day.weekday()],
+        "day_month": nl_date(m.day, False),
+        "league": team.league or m.competition,
         "date_short": f"{WEEKDAYS[m.day.weekday()][:2]} {m.day.day}/{m.day.month}",
         "time": m.kickoff.strftime("%H:%M"),
         "venue": m.venue,
@@ -84,19 +89,27 @@ def slides(spec: dict, cfg: Config) -> list[tuple[str, dict, str | None]]:
     photos = spec.get("photos", {})
     ctxs = [_match_ctx(m, cfg) for m in matches]
 
-    if spec["type"] == "announcement":
-        days = sorted({m.day for m in matches})
-        if len(days) == 1:
-            period = nl_date(days[0])
-        else:
-            period = f"{nl_date(days[0], False)} – {nl_date(days[-1], False)}"
-        return [("announcement.html", {"matches": ctxs, "period": period},
-                 photos.get("cover"))]
+    leagues = {c["league"] for c in ctxs}
+    overview_league = leagues.pop() if len(leagues) == 1 else None
 
-    out = [("results_overview.html", {"matches": ctxs}, None)]
+    if spec["type"] == "announcement":
+        out = []
+        if len(ctxs) > 1:
+            out.append(("announcement.html", {"matches": ctxs, "league": overview_league,
+                                              "bg": "results_overview"}, None))
+        for ctx in ctxs:
+            team = cfg.team(ctx["team_id"])
+            out.append(("next_match.html", {"m": ctx, "league": ctx["league"],
+                                            "bg": "next_home" if ctx["we_are_home"] else "next_away"},
+                        photos.get(team.id) or team.player_photo or team.photo))
+        return out
+
+    out = [("results_overview.html", {"matches": ctxs, "league": overview_league,
+                                      "bg": "results_overview"}, None)]
     for ctx in ctxs:
         team = cfg.team(ctx["team_id"])
-        out.append(("result_team.html", {"m": ctx},
+        out.append(("result_team.html", {"m": ctx, "league": ctx["league"],
+                                         "bg": "result_home" if ctx["we_are_home"] else "result_away"},
                     photos.get(team.id) or team.photo))
     return out
 

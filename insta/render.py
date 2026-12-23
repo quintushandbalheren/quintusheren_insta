@@ -10,11 +10,13 @@ import mimetypes
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup
 
 from .config import ROOT, Config
 from .posts import slides
 
 TEMPLATES = ROOT / "templates"
+BACKGROUNDS = ROOT / "assets" / "templates"   # static Canva layers, see canva.py
 
 
 def data_uri(path: str | Path | None) -> str | None:
@@ -29,9 +31,24 @@ def data_uri(path: str | Path | None) -> str | None:
     return f"data:{mime};base64,{base64.b64encode(p.read_bytes()).decode()}"
 
 
+def league_markup(name: str) -> Markup:
+    """'Next Handball League Men' -> two lines with the first and last word bold,
+    like the Canva header ('**NEXT** HANDBALL / LEAGUE **MEN**')."""
+    words = name.split()
+    if len(words) < 2:
+        return Markup("<b>{}</b>").format(name)
+    cut = (len(words) + 1) // 2
+    first, second = words[:cut], words[cut:]
+    line1 = Markup("<b>{}</b>").format(first[0]) + (Markup(" <i>{}</i>").format(" ".join(first[1:])) if first[1:] else "")
+    line2 = (Markup("<i>{}</i> ").format(" ".join(second[:-1])) if second[:-1] else "") + Markup("<b>{}</b>").format(second[-1])
+    return line1 + Markup("<br>") + line2
+
+
 def _env() -> Environment:
-    return Environment(loader=FileSystemLoader(TEMPLATES),
-                       autoescape=select_autoescape(["html"]))
+    env = Environment(loader=FileSystemLoader(TEMPLATES),
+                      autoescape=select_autoescape(["html"]))
+    env.filters["league"] = league_markup
+    return env
 
 
 def _inline_logos(spec: dict) -> dict:
@@ -61,13 +78,17 @@ def render_html(spec: dict, cfg: Config) -> list[str]:
     common = {
         "css": css,
         "club": cfg.club,
-        "logo": data_uri(cfg.club.get("logo")),
+        "club_logo": data_uri(cfg.club.get("logo_white") or cfg.club.get("logo")),
         "width": cfg.width,
         "height": cfg.height,
     }
     out = []
     for tpl, ctx, photo in slides(spec, cfg):
-        out.append(env.get_template(tpl).render(**common, **ctx, photo=data_uri(photo)))
+        name = ctx.pop("bg", None)
+        bg = data_uri(BACKGROUNDS / f"{name}.jpg") if name else None
+        bg_over = data_uri(BACKGROUNDS / f"{name}_over.png") if name else None
+        out.append(env.get_template(tpl).render(**common, **ctx, bg=bg, bg_over=bg_over,
+                                                photo=data_uri(photo)))
     return out
 
 

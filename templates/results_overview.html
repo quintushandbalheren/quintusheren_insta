@@ -1,32 +1,28 @@
 {% extends "_layout.html" %}
+{# Overview of all results — dynamic layer over assets/templates/results_overview.jpg #}
+{% from "_macros.html" import crest %}
 {% block style %}
-.title { font-size: 170px; margin-top: 40px; }
-.sub { font-size: 36px; font-weight: 600; margin-top: 14px; }
-.rows { display: flex; flex-direction: column; gap: 28px; margin-top: auto; margin-bottom: 30px; }
-.row { background: var(--bg-2); border-radius: 18px; padding: 30px 36px;
-  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 24px;
-  border-left: 12px solid var(--oc); }
-.row .team { font-size: 52px; }
-.row .match { font-size: 28px; color: var(--muted); grid-column: 1; }
-.row .score { grid-row: 1 / span 2; grid-column: 2; text-align: right; }
-.row .score .n { font-family: var(--font-display); font-size: 96px; line-height: 1; }
-.row .score .oc { display:block; font-weight: 800; font-size: 24px; letter-spacing: 3px;
-  text-transform: uppercase; color: var(--oc); margin-top: 6px; }
+.ft { position: absolute; top: 150px; left: 246px; width: 588px; height: 99px; background: var(--green);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-score); font-weight: 600; font-size: 104px; letter-spacing: 1px; }
+.rows { position: absolute; top: 290px; left: 60px; right: 60px; height: 740px;
+  display: flex; flex-direction: column; justify-content: space-evenly; }
+.row { position: relative; height: 190px; }
+.row .t { left: 0; right: 0; top: 0; text-align: center; font-weight: 600; }
+.row .score { position: absolute; left: 0; right: 0; top: 64px; text-align: center; font-family: var(--font-score);
+  font-weight: 600; font-size: 96px; line-height: 96px; }
+.crest .name { font-size: 16px; }
 {% endblock %}
 {% block body %}
-<div class="photo-placeholder"></div>
-<div class="content">
-  <span class="tag" style="align-self:flex-start">Uitslagen</span>
-  <div class="title display">Weekend&shy;recap</div>
-  <div class="sub muted">Swipe voor de details →</div>
-  <div class="rows">
-  {% for m in matches %}
-    <div class="row outcome-{{ m.outcome }}">
-      <div class="team display">{{ m.team }}</div>
-      <div class="match">{{ m.home }} – {{ m.away }}</div>
-      <div class="score"><span class="n">{{ m.home_score }}–{{ m.away_score }}</span><span class="oc">{{ m.outcome_nl }}</span></div>
-    </div>
-  {% endfor %}
+<div class="ft">FULL TIME</div>
+<div class="rows">
+{% for m in matches %}
+  <div class="row">
+    <div class="t">{{ m.team }}</div>
+    {{ crest(m.home_logo, m.we_are_home, m.home, club_logo, 172, 115, 125, 130, false) }}
+    <div class="score">{{ m.home_score }}-{{ m.away_score }}</div>
+    {{ crest(m.away_logo, not m.we_are_home, m.away, club_logo, 788, 115, 125, 130, false) }}
   </div>
+{% endfor %}
 </div>
 {% endblock %}

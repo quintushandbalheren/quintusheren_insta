@@ -4,7 +4,8 @@
 club:
   name: "Quintus"
   instagram_handle: "@quintushandbalheren"
-  logo: "assets/club-logo.svg"                # shown on every slide
+  logo: "assets/club-logo.svg"
+  logo_white: "assets/club-logo-white.svg"    # used on the slides (white on green)
   hashtags: ["#quintus", "#handbal", "#handbalNL"]
 
 timezone: "Europe/Amsterdam"
@@ -13,8 +14,11 @@ timezone: "Europe/Amsterdam"
 # `sportlink_names`: team name as in Sportlink's thuisteam/uitteam fields,
 #   WITHOUT sponsor prefix ("Drive in Units/") and suffix (" (h)", "#").
 #   Check with `python -m insta fetch --raw`.
-# `photo`: default team photo used in templates. Can be overridden per post
-#   by attaching a photo in the draft issue.
+# `photo`: default team photo (Full time slide).
+# `player_photo`: optional default for the Next match slide (falls back to
+#   `photo`). A transparent PNG cut-out of a player looks like the Canva version.
+# `league`: optional header text, otherwise the Sportlink competition name.
+# Both photos can be overridden per post by attaching a photo in the draft issue.
 teams:
   - id: heren1
     name: "Heren 1"

@@ -4,8 +4,8 @@ Creates weekly Instagram posts for Heren 1, 2 and 3 from Sportlink (HandbalNL) d
 
 | Post | When (auto) | Format |
 |---|---|---|
-| Announcement | Wednesday 17:00 | 1 image with all matches of the coming week |
-| Results | Monday 08:00 | Carousel: overview + 1 slide per team, one shared caption |
+| Announcement | Wednesday 17:00 | "Next match" slide per match (+ overview first if there are several) |
+| Results | Monday 08:00 | Carousel: "Full time" overview + 1 "Full time" slide per team, one shared caption |
 
 ## How it works
 
@@ -94,7 +94,7 @@ pip install -r requirements.txt && playwright install chromium
 
 # render with sample data → out/
 python -m insta preview --kind results --sample
-python -m insta preview --kind announcement --sample --photo cover=foto.jpg
+python -m insta preview --kind announcement --sample --photo heren1=speler.png
 
 # real data for a given week
 python -m insta preview --kind announcement --date 2027-01-06
@@ -112,3 +112,28 @@ drafts* → Run workflow → tick *sample* (leave the date empty).
 - To use your existing designs as a background, export them as an image, put
   it in `assets/` and use it as `background-image` in the template.
 - Captions: `default_caption()` in [insta/posts.py](insta/posts.py).
+
+## Templates
+The slides are built on the club's Canva templates:
+
+- `assets/templates/*.jpg` / `*_over.png` – the static parts of each Canva
+  template (background, "FULL TIME"/"NEXT MATCH" lettering, sponsor strip),
+  below and in front of the photo. Home games use the green version, away
+  games the magenta one.
+- [templates/](templates/) – HTML that places the dynamic parts on top (photo,
+  crests, score, date, venue, league header) at the Canva coordinates.
+
+**Changed something in Canva** (new sponsor, other background)? Download the
+designs as SVG (Share → Download → SVG) into `assets/canva/` (git-ignored, it
+contains player photos) and run:
+```bash
+python -m insta import-canva
+```
+Then check with `python -m insta preview ... --sample` and commit
+`assets/templates/`. Which elements count as dynamic is defined per template in
+[insta/canva.py](insta/canva.py); only the layout must stay the same.
+
+Photos: the Full time slide uses the team photo (`photo` in `config.yaml`, or
+drop one in the draft issue). For Next match a transparent PNG cut-out of a
+player gives the Canva look (`player_photo`, or drop it in the issue); a normal
+photo also works and fades out at the bottom.

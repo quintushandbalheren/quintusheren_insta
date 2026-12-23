@@ -3,13 +3,22 @@
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;600&family=League+Gothic&family=Montserrat:wght@600;700&display=block" rel="stylesheet">
 <style>{{ css | safe }}</style>
 <style>{% block style %}{% endblock %}</style>
 </head>
 <body>
+{% if bg %}<img class="bg" src="{{ bg }}">{% endif %}
+{% block photo %}{% endblock %}
+{% if bg_over %}<img class="bg" src="{{ bg_over }}">{% endif %}
 {% block body %}{% endblock %}
-{% if logo %}<img class="logo" src="{{ logo }}">{% endif %}
-{% if club.instagram_handle %}<div class="handle">{{ club.instagram_handle }}</div>{% endif %}
+{% if league %}<div class="t league">{{ league | league }}</div>{% endif %}
+<script>
+/* Shrink text marked data-fit until it fits its max-width (long venue/team names). */
+document.fonts.ready.then(() => document.querySelectorAll('[data-fit]').forEach(el => {
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth + 0.5 && size > 18) el.style.fontSize = (size -= 1) + 'px';
+}));
+</script>
 </body>
 </html>

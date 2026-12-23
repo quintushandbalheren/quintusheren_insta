@@ -1,32 +1,21 @@
 {% extends "_layout.html" %}
+{# "Full time" — dynamic layer over assets/templates/result_{home,away}.jpg #}
+{% from "_macros.html" import crest %}
 {% block style %}
-.bottom { margin-top: auto; }
-.team { font-size: 120px; }
-.oc { display: inline-block; background: var(--oc); color: var(--ink); font-weight: 800; font-size: 30px;
-  letter-spacing: 3px; text-transform: uppercase; padding: 8px 20px; border-radius: 6px; margin: 18px 0 26px; }
-.scoreline { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
-  background: color-mix(in srgb, var(--bg-2) 88%, transparent); border-radius: 20px; padding: 30px 36px; }
-.side { font-size: 32px; font-weight: 800; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
-.side.right { align-items: flex-end; }
-.side img { width: 110px; height: 110px; object-fit: contain; background: #fff; border-radius: 16px; padding: 10px; }
-.side.right { text-align: right; }
-.side.us { color: var(--accent); }
-.score { font-family: var(--font-display); font-size: 130px; line-height: 1; white-space: nowrap; }
-.meta { font-size: 26px; margin-top: 20px; }
+/* Photo with the frame cut out (Canva clips the photo, the background shows through as the frame) */
+.photo { background-position: center; left: 24px; top: 121.5px; width: 1036.2px; height: 616.3px;
+  clip-path: path(evenodd, "M0 0H1036.2V616.3H0Z M51.8 30.8H984.4V585.4H51.8Z M97.4 59.2H936.7V558.3H97.4Z"); }
+.score { position: absolute; left: 0; right: 0; top: 888px; text-align: center; font-family: var(--font-score);
+  font-weight: 600; font-size: 116px; line-height: 116px; letter-spacing: -1px; }
+.crest .name { font-size: 20px; }
+.team-tag { right: 22px; top: 21px; font-weight: 600; }
+{% endblock %}
+{% block photo %}
+{% if photo %}<div class="photo" style="background-image:url('{{ photo }}')"></div>{% endif %}
 {% endblock %}
 {% block body %}
-{% if photo %}<div class="photo-bg" style="background-image:url('{{ photo }}')"></div>{% else %}<div class="photo-placeholder"></div>{% endif %}
-<div class="content outcome-{{ m.outcome }}">
-  <span class="tag" style="align-self:flex-start">Uitslag</span>
-  <div class="bottom">
-    <div class="team display">{{ m.team }}</div>
-    <span class="oc">{{ m.outcome_nl }}</span>
-    <div class="scoreline">
-      <div class="side {{ 'us' if m.we_are_home }}">{% if m.home_logo %}<img src="{{ m.home_logo }}">{% endif %}<span>{{ m.home }}</span></div>
-      <div class="score">{{ m.home_score }}–{{ m.away_score }}</div>
-      <div class="side right {{ 'us' if not m.we_are_home }}">{% if m.away_logo %}<img src="{{ m.away_logo }}">{% endif %}<span>{{ m.away }}</span></div>
-    </div>
-    <div class="meta muted">{{ m.date | capitalize }}{% if m.competition %} · {{ m.competition }}{% endif %}</div>
-  </div>
-</div>
+{{ crest(m.home_logo, m.we_are_home, m.home, club_logo, 245.5, 951, 150, 152) }}
+<div class="score">{{ m.home_score }}-{{ m.away_score }}</div>
+{{ crest(m.away_logo, not m.we_are_home, m.away, club_logo, 834.5, 951, 150, 152) }}
+<div class="t team-tag">{{ m.team }}</div>
 {% endblock %}

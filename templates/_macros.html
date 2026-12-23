@@ -1,0 +1,10 @@
+{# Crest centred on (cx, cy): our white club logo at Canva's 147x152, or the
+   opponent's Sportlink logo (or its name) fitted into w x h. #}
+{% macro crest(logo, ours, name, club_logo, cx, cy, w, h, canva_size=true) -%}
+{%- if ours and club_logo and canva_size %}{% set w, h = 147, 152 %}{% endif -%}
+<div class="crest" style="left:{{ cx - w / 2 }}px;top:{{ cy - h / 2 }}px;width:{{ w }}px;height:{{ h }}px">
+{%- if ours and club_logo %}<img src="{{ club_logo }}">
+{%- elif logo %}<img src="{{ logo }}">
+{%- else %}<div class="name">{{ name | replace("/", "/​") }}</div>{% endif -%}
+</div>
+{%- endmacro %}

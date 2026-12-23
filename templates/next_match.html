@@ -1,0 +1,28 @@
+{% extends "_layout.html" %}
+{# "Next match" — dynamic layer over assets/templates/next_{home,away}.jpg #}
+{% from "_macros.html" import crest %}
+{% block style %}
+/* Player: a transparent PNG cut-out is placed like in Canva; a normal photo gets a soft fade */
+.player { position: absolute; left: -165px; top: 53px; width: 926px; height: 875px;
+  background-size: contain; background-position: center bottom; background-repeat: no-repeat; }
+.player.photo { left: 0; width: 589px; background-size: cover; background-position: center 20%;
+  -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 99%); mask-image: linear-gradient(180deg, #000 80%, transparent 99%); }
+.when  { left: 571px; top: 519px; }
+.start { left: 571px; top: 656px; }
+.venue { left: 785px; top: 656px; }
+.venue > span { width: 270px; overflow: hidden; }
+.crest .name { font-size: 22px; color: #00562c; }
+.team-tag { left: 572px; top: 470px; font-weight: 600; font-size: 30px; letter-spacing: 2px; opacity: .9; }
+{% endblock %}
+{% block photo %}
+{% if photo %}<div class="player {{ '' if photo.startswith('data:image/png') else 'photo' }}" style="background-image:url('{{ photo }}')"></div>{% endif %}
+{% endblock %}
+{% block body %}
+<div class="t team-tag">{{ m.team }}</div>
+<div class="t when"><span>{{ m.weekday }}</span><span><b>{{ m.day_month }}</b></span></div>
+<div class="t start"><span>&nbsp;</span><span><b>{{ m.time }} uur</b></span></div>
+<div class="t venue">{% if m.venue %}<span data-fit><b>{{ m.venue }}</b></span>{% endif %}{% if m.city %}<span data-fit>{{ m.city }}</span>{% endif %}</div>
+{# left box = home team, right box = away team (green box = us, white box = them) #}
+{{ crest(m.home_logo, m.we_are_home, m.home, club_logo, 181.5, 966, 175, 176) }}
+{{ crest(m.away_logo, not m.we_are_home, m.away, club_logo, 395.5, 966, 175, 176) }}
+{% endblock %}

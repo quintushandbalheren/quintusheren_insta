@@ -52,10 +52,19 @@ class Posts(unittest.TestCase):
         self.assertEqual(names, ["results_overview.html"] + ["result_team.html"] * 3)
         self.assertIn("[Schrijf hier", default_caption(spec, CFG))
 
-    def test_announcement_single_slide(self):
+    def test_announcement_overview_plus_next_match_slides(self):
         spec = make_spec("announcement", upcoming_matches(SampleClient(), CFG, date(2027, 1, 6)),
                          date(2027, 1, 6))
-        self.assertEqual(len(slides(spec, CFG)), 1)
+        names = [s[0] for s in slides(spec, CFG)]
+        n = len(spec["matches"])
+        self.assertEqual(names, (["announcement.html"] if n > 1 else []) + ["next_match.html"] * n)
+        self.assertEqual([s for s, _ in photo_slots(spec)],
+                         list(dict.fromkeys(m["team_id"] for m in spec["matches"])))
+
+    def test_league_header_markup(self):
+        from insta.render import league_markup
+        self.assertEqual(str(league_markup("Next Handball League Men")),
+                         "<b>Next</b> <i>Handball</i><br><i>League</i> <b>Men</b>")
 
 
 class IssueBody(unittest.TestCase):
